@@ -1,0 +1,17 @@
+Vega | Field recordings
+Source: Freesound, CC0 1.0 • https://creativecommons.org/publicdomain/zero/1.0/
+Stereo game loops adapted from the published high-quality MP3 previews.
+Edits: excerpts, DC removal, filtering, gain adjustment and crossfades.
+Format: 48,000 Hz, signed 16-bit LE stereo PCM. Boat converted from mono.
+
+Ferry.pcm — Sandermotions, Diesel engine 1.WAV
+https://freesound.org/people/Sandermotions/sounds/328615/
+Boat.pcm — craigsmith, R05-46-Boat with Motor in Water.wav
+https://freesound.org/people/craigsmith/sounds/481131/
+Pacific.pcm — clif_creates, WAVES HIGH TIDE ST 1m 96k
+https://freesound.org/people/clif_creates/sounds/813160/
+Wharf.pcm — bittermelonheart, Waves
+https://freesound.org/people/bittermelonheart/sounds/555080/
+
+Gulls.pcm — timsc, Seagulls and Rigging Sounds (fades and gain)
+https://freesound.org/people/timsc/sounds/179908/
