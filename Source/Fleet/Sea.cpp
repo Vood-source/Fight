@@ -105,6 +105,9 @@ ABoat* ABoat::Rival(){for(TActorIterator<ABoat>I(GetWorld());I;++I)if(*I!=this)r
 bool ABoat::CanReplaySolo(const ABoat* Opponent)const{
  return SoloMatch&&!InPort&&!FreeView&&Opponent&&Opponent->Bot&&(HP<=0||Opponent->HP<=0);
 }
+bool ABoat::CanShowSoloGuide(const ABoat* Opponent)const{
+ return SoloMatch&&!InPort&&!FreeView&&!BridgeView&&!Walking&&!ShowChart&&HP>0&&Opponent&&Opponent->Bot&&Opponent->HP>0;
+}
 void ABoat::BeginPlay(){
  Super::BeginPlay();
  RebuildVessel();
@@ -437,6 +440,7 @@ void ABoat::Tick(float D){
  WaterScale=Scale;
  UpdateDoor(D);
  const bool LeavingView=Local&&FreeView&&PC->WasInputKeyJustPressed(EKeys::Escape);
+ if(Local&&CanShowSoloGuide(R)&&PC->WasInputKeyJustPressed(EKeys::H))ShowSoloGuide=!ShowSoloGuide;
  if(Local&&CanReplaySolo(R)&&PC->WasInputKeyJustPressed(EKeys::Enter)){
   UGameplayStatics::OpenLevel(this,TEXT("/Engine/Maps/Entry"),true,FString::Printf(TEXT("Solo?Vessel=%d"),Variant));
   return;
@@ -915,6 +919,22 @@ void ASeaHUD::DrawHUD(){
   return;
  }
  Label(TEXT("F6   Камера"),X*2-85*s,32*s,1.04f,Ice);
+ if(B->CanShowSoloGuide(R)){
+  float g=FMath::Min(s,FMath::Min(2*X/860.f,Y/480.f));
+  float gx=20*g,gy=81*g,gw=287*g,gh=(B->ShowSoloGuide?133.f:30.f)*g;
+  auto GuideText=[&](const TCHAR* Msg,float y,float Scale,FLinearColor Color){
+   DrawText(Msg,Color,gx+12*g,gy+y*g,nullptr,g*Scale);
+  };
+  DrawRect(Ink,gx,gy,gw,gh);
+  DrawRect(Mint,gx,gy,2*g,gh);
+  if(B->ShowSoloGuide){
+   GuideText(TEXT("Тренировка: выиграйте дуэль"),7,1.07f,Mint);
+   GuideText(TEXT("W/S  Ход     A/D  Поворот"),32,1.f,Ice);
+   GuideText(TEXT("Пробел  Огонь     M  Карта"),55,1.f,Ice);
+   GuideText(TEXT("R  Аварийная помпа"),78,1.f,Ice);
+   GuideText(TEXT("H  Скрыть     Esc  В порт"),104,1.f,Ice);
+  }else GuideText(TEXT("H  Подсказка по управлению"),6,1.f,Ice);
+ }
  float left=28*s,base=Y-28*s;
  DrawRect(Ink,left,base-171*s,235*s,55*s);
  if(B->Walking){

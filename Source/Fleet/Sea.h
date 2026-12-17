@@ -207,6 +207,8 @@ public:
  ABoat* Rival();
  bool SoloMatch=false;
  bool CanReplaySolo(const ABoat* Opponent)const;
+ bool ShowSoloGuide=true;
+ bool CanShowSoloGuide(const ABoat* Opponent)const;
 };
 UCLASS()
 class ASeaMode:public AGameModeBase{
