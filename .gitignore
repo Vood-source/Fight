@@ -1,0 +1,29 @@
+# Unreal Engine generated files
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+StagedBuilds/
+Packaged/
+FileOpenOrder/
+/outputs/
+
+# Editor and Python caches
+.vs/
+.idea/
+__pycache__/
+*.py[cod]
+*.sln
+*.VC.db
+*.suo
+*.log
+
+# Local credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
