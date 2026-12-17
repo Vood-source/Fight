@@ -88,7 +88,9 @@ void ASeaMode::RestartPlayer(AController* P){
  if(GetNetMode()==NM_Standalone){
   bool Test=false;
   for(const TCHAR* Flag:{TEXT("WeatherPreview"),TEXT("OceanPreview"),TEXT("ShorePreview"),TEXT("SeaTrial"),TEXT("SoundCheck"),TEXT("FloodTrial")})Test|=FParse::Param(FCommandLine::Get(),Flag);
-  Ship->InPort=!Test&&!UGameplayStatics::HasOption(OptionsString,TEXT("Solo"))&&!UGameplayStatics::HasOption(OptionsString,TEXT("listen"));
+  const bool Solo=UGameplayStatics::HasOption(OptionsString,TEXT("Solo"));
+  Ship->SoloMatch=Solo&&!Test;
+  Ship->InPort=!Test&&!Solo&&!UGameplayStatics::HasOption(OptionsString,TEXT("listen"));
   if(Ship->InPort)Ship->SetActorLocationAndRotation(FVector::ZeroVector,FRotator(0,-84,0));
   else{
    ABoat* CPU=Spawn(1);CPU->Bot=true;CPU->Choose((chosen+1)%3);
@@ -100,6 +102,9 @@ void ASeaMode::RestartPlayer(AController* P){
  UE_LOG(LogTemp,Display,TEXT("SteelTide port=%d net=%d"),int(Ship->InPort),int(GetNetMode()));
 }
 ABoat* ABoat::Rival(){for(TActorIterator<ABoat>I(GetWorld());I;++I)if(*I!=this)return *I;return nullptr;}
+bool ABoat::CanReplaySolo(const ABoat* Opponent)const{
+ return SoloMatch&&!InPort&&!FreeView&&Opponent&&Opponent->Bot&&(HP<=0||Opponent->HP<=0);
+}
 void ABoat::BeginPlay(){
  Super::BeginPlay();
  RebuildVessel();
@@ -432,6 +437,10 @@ void ABoat::Tick(float D){
  WaterScale=Scale;
  UpdateDoor(D);
  const bool LeavingView=Local&&FreeView&&PC->WasInputKeyJustPressed(EKeys::Escape);
+ if(Local&&CanReplaySolo(R)&&PC->WasInputKeyJustPressed(EKeys::Enter)){
+  UGameplayStatics::OpenLevel(this,TEXT("/Engine/Maps/Entry"),true,FString::Printf(TEXT("Solo?Vessel=%d"),Variant));
+  return;
+ }
  if(Local&&!InPort&&(PC->WasInputKeyJustPressed(EKeys::F6)||LeavingView))ToggleFreeView();
  if(Local&&HP>0&&!FreeView){
   if(!InPort&&(PC->WasInputKeyJustPressed(EKeys::F)||((StepCheck||WalkTrial||CabinTrial||DoorTrial)&&!Walking&&T<1.f))){
@@ -975,7 +984,12 @@ void ASeaHUD::DrawHUD(){
  float A=FRotator::NormalizeAxis(Q.Rotation().Yaw-B->GetActorRotation().Yaw);
  bool Lock=FMath::Abs(A)<7&&Q.Size()<18000&&ABoat::OpenWater(B->GetActorLocation(),R->GetActorLocation());
  DrawRect(Ink,X-139*s,22*s,278*s,49*s);
- if(!B->HP||!R->HP)Label(!B->HP?TEXT("DEFEAT"):TEXT("VICTORY"),X,46*s,1.6f,Gold);
+ if(B->CanReplaySolo(R)){
+  const TCHAR* Result=B->HP>0?TEXT("Победа"):R->HP>0?TEXT("Поражение"):TEXT("Ничья");
+  Label(Result,X,36*s,1.4f,Gold);
+  Label(TEXT("Enter  Реванш   /   Esc  В порт"),X,58*s,1.f,Ice);
+ }
+ else if(!B->HP||!R->HP)Label(!B->HP?TEXT("DEFEAT"):TEXT("VICTORY"),X,46*s,1.6f,Gold);
  else{
   Label(FString::Printf(TEXT("%+.0f°"),A),X-95*s,45*s,1.25f,Ice);
   Label(FString::Printf(TEXT("%.0f m"),Q.Size()/100),X,45*s,1.52f,Lock?Gold:FLinearColor::White);

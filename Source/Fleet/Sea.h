@@ -205,6 +205,8 @@ public:
  void CalcCamera(float D,FMinimalViewInfo& Out) override;
  UFUNCTION(Server,Unreliable) void Drive(float LeftGas,float RightGas,float Helm,bool Shoot);
  ABoat* Rival();
+ bool SoloMatch=false;
+ bool CanReplaySolo(const ABoat* Opponent)const;
 };
 UCLASS()
 class ASeaMode:public AGameModeBase{
